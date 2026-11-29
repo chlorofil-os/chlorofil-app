@@ -1,0 +1,29 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+
+# create-chlorofil's template, built at pack time (create/scripts/build-template.mjs)
+create/template/
+
+# Scratch files, probe scripts and saved output
+tmp/
+
+# Browser suite output (logs, workspaces) and Playwright artifacts
+e2e/out/
+test-results/
+playwright-report/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+
+# Local compose overrides
+docker-compose.override.yml
+
+# Local agent instructions
+CLAUDE.local.md

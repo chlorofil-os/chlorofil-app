@@ -1,0 +1,14 @@
+{
+  "config": {
+    "default": true,
+    // Prose is wrapped by hand at ~100 columns; long tables, URLs and code spans exceed it.
+    "MD013": false,
+    // Decision and "Open for owner" numbers are stable IDs cited elsewhere, not list positions.
+    "MD029": false,
+    // Bold lead-in lines are used as labels, not as headings.
+    "MD036": false,
+    // Agent and skill files start with YAML front matter, not a top-level heading.
+    "MD041": false
+  },
+  "ignores": ["**/node_modules/**", "e2e/out/**", "dist/**", "tmp/**"]
+}

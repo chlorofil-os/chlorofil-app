@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/chlorofil-os/chlorofil-app/security/advisories/new
+    about: Report security issues privately, not as a public issue.
+  - name: Framework bug or feature
+    url: https://github.com/chlorofil-os/chlorofil/issues
+    about: The shell, the built-in card types and the plugin API live in chlorofil-os/chlorofil.

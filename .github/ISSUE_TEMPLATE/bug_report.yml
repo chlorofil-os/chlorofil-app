@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in the starter app, its build, its deploy files or create-chlorofil does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A bug in the shell, a built-in card type or the plugin API belongs to
+        [chlorofil-os/chlorofil](https://github.com/chlorofil-os/chlorofil/issues).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps to reproduce, expected result, actual result.
+      placeholder: |
+        1. npm create @chlorofil-os/chlorofil my-app
+        2. …
+        Expected: …
+        Actual: …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "a commit on main, or @chlorofil-os/create-chlorofil 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Node 24.18, npm 11, Docker 28, Chrome 158, macOS 15
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs and screenshots
+      description: Command output, console output or a screenshot.
