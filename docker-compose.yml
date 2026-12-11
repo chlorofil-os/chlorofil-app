@@ -1,0 +1,102 @@
+# No service publishes a host port; copy docker-compose.override.example.yml to
+# docker-compose.override.yml (gitignored, loaded by compose automatically) for the ports.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        UID: ${UID:-1001}
+        GID: ${GID:-1001}
+    container_name: chlorofil-app-web
+    restart: unless-stopped
+    expose:
+      - "9100"
+    volumes:
+      - .:/app
+      # Container-only node_modules: the image is Alpine (musl), the host is glibc.
+      - chlorofil-app-node_modules:/app/node_modules
+    environment:
+      # Vite's file watcher needs polling across the bind mount on Linux.
+      CHOKIDAR_USEPOLLING: "true"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '2.0'
+
+  # Browser suites and checks on demand (Playwright image):
+  #   docker compose run --rm e2e                                  the browser suites
+  #   docker compose run --rm e2e npm run check                    lint, format, tsc + build
+  # Installs its own glibc node_modules when the lockfile is newer; output in e2e/out/.
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: e2e
+      args:
+        UID: ${UID:-1001}
+        GID: ${GID:-1001}
+    profiles: ["e2e"]
+    ipc: host
+    working_dir: /repo/chlorofil-app
+    volumes:
+      - .:/repo/chlorofil-app
+      - chlorofil-app-e2e-node_modules:/repo/chlorofil-app/node_modules
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '4.0'
+
+  # Production image (Dockerfile `runtime`: the app built in the image, served by nginx with
+  # deploy/nginx/chlorofil.conf.template), reached through `proxy` only. CHLOROFIL_ASSISTANT_UPSTREAM
+  # empty: /assistant/ is a 404. Rebuild after changes:
+  #   docker compose up -d --build nginx
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: chlorofil-app:latest
+    container_name: chlorofil-app-nginx
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      CHLOROFIL_ASSISTANT_UPSTREAM: ${CHLOROFIL_ASSISTANT_UPSTREAM:-}
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+
+  # TLS reverse proxy for the production container (deploy/caddy/Caddyfile), on Caddy's local CA
+  # by default. CHLOROFIL_DOMAIN and CHLOROFIL_TLS (an ACME email) serve a public domain.
+  proxy:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    container_name: chlorofil-app-proxy
+    restart: unless-stopped
+    depends_on:
+      - nginx
+    expose:
+      - "443"
+    environment:
+      CHLOROFIL_DOMAIN: ${CHLOROFIL_DOMAIN:-localhost, proxy}
+      CHLOROFIL_TLS: ${CHLOROFIL_TLS:-internal}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - chlorofil-app-caddy-data:/data
+      - chlorofil-app-caddy-config:/config
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+
+volumes:
+  chlorofil-app-node_modules:
+  chlorofil-app-e2e-node_modules:
+  chlorofil-app-caddy-data:
+  chlorofil-app-caddy-config:

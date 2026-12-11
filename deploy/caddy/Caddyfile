@@ -1,0 +1,15 @@
+# TLS reverse proxy in front of the compose production container (`nginx`, Dockerfile `runtime`).
+# CHLOROFIL_DOMAIN is the site address list (compose default "localhost, proxy": `proxy` for other
+# containers on the compose network); CHLOROFIL_TLS is `internal` (the default: Caddy's local CA,
+# root at /data/caddy/pki/authorities/local/root.crt in the chlorofil-app-caddy-data volume) or an ACME
+# account email for a public domain on ports 80/443. CHLOROFIL_DEFAULT_SNI is the certificate
+# served to clients that send no SNI (an IP address in CHLOROFIL_DOMAIN, opened by IP).
+{
+	default_sni {$CHLOROFIL_DEFAULT_SNI:localhost}
+}
+
+{$CHLOROFIL_DOMAIN:localhost} {
+	tls {$CHLOROFIL_TLS:internal}
+	encode zstd gzip
+	reverse_proxy nginx:80
+}

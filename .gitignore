@@ -22,8 +22,5 @@ playwright-report/
 .DS_Store
 *.log
 
-# Local compose overrides
+# Local compose overrides (template: docker-compose.override.example.yml)
 docker-compose.override.yml
-
-# Local agent instructions
-CLAUDE.local.md

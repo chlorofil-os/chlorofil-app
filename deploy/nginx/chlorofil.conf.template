@@ -1,0 +1,68 @@
+# The one nginx config of the production build, rendered by render.sh: in the Docker image
+# (Dockerfile `serve` / `runtime`) at container start and by deploy/lxc/deploy.sh for the LXC
+# container. Env CHLOROFIL_LISTEN is the listen port (default 80); CHLOROFIL_ASSISTANT_UPSTREAM the
+# origin /assistant/ proxies to, prefix stripped (the app reaches it through config.json
+# `assistant.endpoint.baseUrl`); empty keeps the 404 block.
+server {
+    listen ${CHLOROFIL_LISTEN};
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # The service worker and its precache list: always revalidated, so a new
+    # build's worker is found on the next load.
+    location = /sw.js {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location = /sw-precache.js {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # Runtime config: a missing file is a 404, never the SPA's index.html.
+    location = /config.json {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # assistant:proxy (kept when CHLOROFIL_ASSISTANT_UPSTREAM is set)
+    location /assistant/ {
+        proxy_pass ${CHLOROFIL_ASSISTANT_UPSTREAM}/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+    }
+    # assistant:none (kept when CHLOROFIL_ASSISTANT_UPSTREAM is empty)
+    location /assistant/ {
+        return 404;
+    }
+    # assistant:end
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+}
