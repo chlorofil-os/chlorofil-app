@@ -1,0 +1,33 @@
+{
+  "name": "@chlorofil-os/create-chlorofil",
+  "version": "0.4.0",
+  "description": "Scaffolds a new ChloroFilOS application from the chlorofil-app starter: npm create @chlorofil-os/chlorofil my-app.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-chlorofil": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template"
+  ],
+  "scripts": {
+    "prepack": "node scripts/build-template.mjs",
+    "test:scaffold": "node scripts/smoke.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chlorofil-os/chlorofil-app.git",
+    "directory": "create"
+  },
+  "homepage": "https://github.com/chlorofil-os/chlorofil-app/tree/main/create#readme",
+  "bugs": {
+    "url": "https://github.com/chlorofil-os/chlorofil-app/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24.18"
+  }
+}

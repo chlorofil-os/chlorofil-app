@@ -1,0 +1,21 @@
+# Host ports for docker-compose.yml, which publishes none. Copy to docker-compose.override.yml
+# (gitignored; compose merges it automatically) and keep the services you want reachable:
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#   UID=$(id -u) GID=$(id -g) docker compose up -d
+services:
+  # Vite dev server: http://localhost:9100
+  web:
+    ports:
+      - "9100:9100"
+
+  # TLS proxy for the production container: https://localhost:8443 (host :80/:443 are often taken
+  # on the dev box; use them for a public CHLOROFIL_DOMAIN with CHLOROFIL_TLS an ACME email).
+  # To open it by LAN IP (https://<ip>:8443), add the IP to the certificate names and serve its
+  # certificate to clients without SNI (browsers send none for an IP):
+  proxy:
+    ports:
+      - "8443:443"
+      - "8443:443/udp"
+    # environment:
+    #   CHLOROFIL_DOMAIN: "localhost, proxy, 10.0.0.5"
+    #   CHLOROFIL_DEFAULT_SNI: "10.0.0.5"

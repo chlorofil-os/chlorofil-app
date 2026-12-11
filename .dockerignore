@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.git
+**/*.log
+**/*.tsbuildinfo
+tmp
+e2e/out
+.env
+.env.*
+create/template
