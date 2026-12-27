@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0f172a" />
     <script>
       try {
-        const theme = JSON.parse(localStorage.getItem("chlorofil-app:workspace")).ui.theme;
+        const theme = JSON.parse(localStorage.getItem("chlorofil:device")).theme;
         if (theme === "light" || (theme === "system" && !matchMedia("(prefers-color-scheme: dark)").matches)) {
           document.documentElement.classList.remove("dark");
         }
