@@ -53,7 +53,7 @@ docker compose run --rm e2e                                 # smoke suite
 
 npm scripts: `dev`, `build` (`tsc -b` + Vite), `preview`, `lint`, `format`, `format:check`,
 `check` (lint + Prettier check + build), `test:e2e` (the browser suites; `npx playwright install
-chromium` once outside the compose `e2e` image).
+chromium` once outside the compose `e2e` image; `E2E_HEADED=1` shows the browser).
 
 ## Project structure
 
@@ -77,7 +77,8 @@ chlorofil-app/
 
 Everything framework-side comes from the packages' public exports: `@chlorofil-os/core` (models,
 the card-type registry, the plugin API, `browser/*` modules) and `@chlorofil-os/react`
-(`mountChlorofil`, `fromReact`, the storage factories, the Tailwind preset and `theme.css`).
+(`mountChlorofil`, `fromReact`, the storage factories and workspace directories, the Tailwind
+preset and `theme.css`).
 ESLint refuses imports of a package's `dist/` files.
 
 ## Adding a card type
@@ -92,12 +93,13 @@ ESLint refuses imports of a package's `dist/` files.
    `ctx.setData`.
 3. Register it in `src/main.tsx` with `registerCardType(...)` before `mountChlorofil`.
 4. Optionally create cards of it in `src/seed.ts`. The seed only runs on an empty workspace; clear
-   the site data (or the `chlorofil-app:*` localStorage keys) to see a changed seed.
+   the site data (or the `chlorofil-app:*` localStorage keys) to see a changed seed. Device
+   preferences such as the theme stay on `chlorofil:device`.
 
 The full card-type contract (placement rules, the read provision, iframe app types) is in the
 framework's [docs/plugin-api.md](https://github.com/chlorofil-os/chlorofil/blob/main/docs/plugin-api.md)
 and [docs/getting-started.md](https://github.com/chlorofil-os/chlorofil/blob/main/docs/getting-started.md).
-The mount options (`storage`, `backend`, `rootType`, `builtInTypes: false`, `layout`, `chrome`,
+The mount options (`directory`, `backend`, `rootType`, `builtInTypes: false`, `layout`, `chrome`,
 `strings`, `assistant`, …) are listed there too.
 
 ## Deploy

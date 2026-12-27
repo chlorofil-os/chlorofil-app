@@ -1,7 +1,8 @@
 /**
  * Smoke suite: the app boots on a fresh browser, the seeded root card renders with its children,
  * and the example type (src/types/counter.ts) can be added from the root's Plus menu and counts
- * on its full view. No console errors along the way.
+ * on its full view; the open card's link names the workspace (`#/w/<workspace>/c/<card>`) and a
+ * reload keeps the card and its data. No console errors along the way.
  */
 import { BASE_URL, captureConsole, createReporter, launch, settleStage } from "./lib.mjs";
 
@@ -60,6 +61,18 @@ try {
     const add = page.getByRole("button", { name: "Add one" });
     await add.click();
     await add.click();
+    const text = await page.locator('main output[aria-label="Count"]').innerText();
+    return { ok: text === "2", detail: `count ${text}` };
+  });
+
+  await R.check("S6 the open card's link names its workspace", async () => {
+    const hash = new URL(page.url()).hash;
+    return { ok: hash === `#/w/workspace/c/${id}`, detail: hash };
+  });
+
+  await R.check("S7 a reload keeps the open card and its count", async () => {
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator(`main[data-chlorofil-card="${id}"]`).waitFor({ timeout: 15000 });
     const text = await page.locator('main output[aria-label="Count"]').innerText();
     return { ok: text === "2", detail: `count ${text}` };
   });
