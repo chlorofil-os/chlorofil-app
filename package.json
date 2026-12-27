@@ -26,7 +26,7 @@
   "dependencies": {
     "@chlorofil-os/core": "^0.7.1",
     "@chlorofil-os/react": "^0.7.1",
-    "lucide-react": "^0.468.0",
+    "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
