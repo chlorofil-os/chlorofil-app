@@ -1,16 +1,14 @@
 /**
  * Entry of index.html: registers the app's card types, then mounts the ChloroFilOS React shell
- * with `mountChlorofil` (spec 09-architecture §5.1): one workspace on the app's own storage keys
- * (`createFixedWorkspaceDirectory`, decision 250), the built-in types and the first-run seed. The
- * deployment's `config.json` (runtime config, decision 96) may name an assistant endpoint.
- * Production builds register the service worker (public/sw.js).
+ * with `mountChlorofil` (spec 09-architecture §5.1): local workspaces on the app's own storage
+ * keys (`createLocalWorkspaceDirectory`, decision 250), the built-in types and the seed of a new
+ * workspace. The deployment's `config.json` (runtime config, decision 96) may name an assistant
+ * endpoint. Production builds register the service worker (public/sw.js).
  */
 import { registerCardType } from "@chlorofil-os/core";
 import { loadRuntimeConfig } from "@chlorofil-os/core/browser/runtimeConfig.js";
 import {
-  createFixedWorkspaceDirectory,
-  createLocalAuditStorage,
-  createLocalStorageAdapter,
+  createLocalWorkspaceDirectory,
   mountChlorofil,
   type MountOptions,
 } from "@chlorofil-os/react";
@@ -19,9 +17,11 @@ import { counterType } from "./types/counter";
 import "@chlorofil-os/react/theme.css";
 import "./index.css";
 
-/** The app's storage keys. Device preferences, the theme too, are on `chlorofil:device`. */
-const WORKSPACE_KEY = "chlorofil-app:workspace";
-const AUDIT_KEY = "chlorofil-app:audit";
+/**
+ * The prefix of the app's storage keys (`chlorofil-app:workspace:<id>`, `chlorofil-app:tenant:*`
+ * and so on). Device preferences, the theme too, are on `chlorofil:device`.
+ */
+const STORAGE_PREFIX = "chlorofil-app";
 
 /**
  * `{ "assistant": { "endpoint": { "baseUrl", "workspaceId" } } }` of `config.json` as the mount's
@@ -50,13 +50,7 @@ const container = document.getElementById("root");
 if (!container) throw new Error("index.html has no #root element");
 
 mountChlorofil(container, {
-  directory: createFixedWorkspaceDirectory(
-    {
-      workspace: createLocalStorageAdapter(WORKSPACE_KEY),
-      audit: createLocalAuditStorage(AUDIT_KEY),
-    },
-    { title: "My workspace" },
-  ),
+  directory: createLocalWorkspaceDirectory(STORAGE_PREFIX),
   seed: seedWorkspace,
   ...(await assistantOption()),
 });

@@ -2,7 +2,8 @@
  * Smoke suite: the app boots on a fresh browser, the seeded root card renders with its children,
  * and the example type (src/types/counter.ts) can be added from the root's Plus menu and counts
  * on its full view; the open card's link names the workspace (`#/w/<workspace>/c/<card>`) and a
- * reload keeps the card and its data. No console errors along the way.
+ * reload keeps the card and its data; New workspace adds a workspace and opens it, and switching
+ * back reopens the first one on its open card. No console errors along the way.
  */
 import { BASE_URL, captureConsole, createReporter, launch, settleStage } from "./lib.mjs";
 
@@ -65,9 +66,11 @@ try {
     return { ok: text === "2", detail: `count ${text}` };
   });
 
+  let workspace = null;
   await R.check("S6 the open card's link names its workspace", async () => {
     const hash = new URL(page.url()).hash;
-    return { ok: hash === `#/w/workspace/c/${id}`, detail: hash };
+    workspace = /^#\/w\/([^/]+)\/c\//.exec(hash)?.[1] ?? null;
+    return { ok: workspace !== null && hash === `#/w/${workspace}/c/${id}`, detail: hash };
   });
 
   await R.check("S7 a reload keeps the open card and its count", async () => {
@@ -76,6 +79,31 @@ try {
     const text = await page.locator('main output[aria-label="Count"]').innerText();
     return { ok: text === "2", detail: `count ${text}` };
   });
+
+  await R.check(
+    "S8 New workspace adds one and opens it; switching back reopens the counter",
+    async () => {
+      const menu = page.locator("[data-workspace-menu-button]").first();
+      await menu.click();
+      await page.getByRole("menuitem", { name: /^New workspace/ }).click();
+      const title = page.getByPlaceholder("Workspace title");
+      await title.fill("Second");
+      await title.press("Enter");
+      await page.waitForURL((url) => !url.hash.startsWith(`#/w/${workspace}`), { timeout: 5000 });
+      const second = /^#\/w\/([^/]+)/.exec(new URL(page.url()).hash)?.[1] ?? null;
+      await page.keyboard.press("Escape");
+      const shown = await header.getByText("Second", { exact: true }).count();
+      await menu.click();
+      await page.getByRole("menuitemradio", { name: "My workspace" }).click();
+      await page.waitForURL((url) => url.hash.startsWith(`#/w/${workspace}`), { timeout: 5000 });
+      await page.locator(`main[data-chlorofil-card="${id}"]`).waitFor({ timeout: 15000 });
+      const count = await page.locator('main output[aria-label="Count"]').innerText();
+      return {
+        ok: second !== null && second !== workspace && shown > 0 && count === "2",
+        detail: `second ${second}; header ${shown}; back home the counter shows ${count}`,
+      };
+    },
+  );
 
   R.record("S5 no console errors", log.length === 0, log.join(" | ").slice(0, 500));
 } finally {

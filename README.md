@@ -4,8 +4,8 @@ The application starter for [ChloroFilOS](https://github.com/chlorofil-os/chloro
 multi-card workspace framework. It relates to the framework the way `laravel/laravel` relates to
 `laravel/framework`: a thin app that depends on the `@chlorofil-os/*` packages by version and holds
 only your own code. It ships the React shell with the built-in card types, one example card type
-(`counter`), a small first-run workspace, and a hosted build (nginx image, Caddy TLS proxy, LXC
-deploy, PWA).
+(`counter`), local workspaces (New workspace in the workspace menu) with a small first-run seed,
+and a hosted build (nginx image, Caddy TLS proxy, LXC deploy, PWA).
 
 Use it as a template: create your repository from it, rename it in `package.json`,
 `index.html` and `public/manifest.webmanifest`, then replace the example type and the seed.
