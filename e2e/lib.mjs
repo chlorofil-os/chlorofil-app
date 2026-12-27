@@ -41,8 +41,9 @@ export function createReporter(suite) {
   return { check, record, info, finish };
 }
 
-/** Headless Chromium. */
-export const launch = (options = {}) => chromium.launch({ headless: true, ...options });
+/** Chromium, headed when E2E_HEADED=1 (a local display), else headless (CI). */
+export const launch = (options = {}) =>
+  chromium.launch({ headless: process.env.E2E_HEADED !== "1", ...options });
 
 /** Collects console errors and page errors of `page` into `log`. */
 export function captureConsole(page, log) {
